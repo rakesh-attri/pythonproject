@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  test-runner:
+    build: .
+    container_name: salesforce-test-runner
+    volumes:
+      - ./reports:/app/reports
+      - ./logs:/app/logs
+      - ./screenshots:/app/screenshots
+      - ./test_data:/app/test_data
+    environment:
+      - SALESFORCE_USERNAME=${SALESFORCE_USERNAME}
+      - SALESFORCE_PASSWORD=${SALESFORCE_PASSWORD}
+      - SALESFORCE_URL=${SALESFORCE_URL}
+      - EXPERIENCE_SITE_URL=${EXPERIENCE_SITE_URL}
+      - EXPERIENCE_SITE_USERNAME=${EXPERIENCE_SITE_USERNAME}
+      - EXPERIENCE_SITE_PASSWORD=${EXPERIENCE_SITE_PASSWORD}
+    command: pytest -v --alluredir=reports/allure-results --html=reports/report.html --self-contained-html
+    networks:
+      - test-network
+
+  allure-server:
+    image: frankescobar/allure-docker-service
+    container_name: allure-server
+    ports:
+      - "5050:5050"
+    volumes:
+      - ./reports/allure-results:/app/allure-results
+      - ./reports/allure-report:/app/default-reports
+    environment:
+      - CHECK_RESULTS_EVERY_SECONDS=3
+      - KEEP_HISTORY=1
+    networks:
+      - test-network
+
+networks:
+  test-network:
+    driver: bridge
